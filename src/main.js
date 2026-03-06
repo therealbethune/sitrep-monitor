@@ -8,7 +8,8 @@ import {
   currentThreatLevel, dashboardMetrics, statusItems, tickerMessages,
   mapMarkers, majorCities, targetData, timelineEvents, intelReports, forceData,
   economicData, riskData, generateRandomIntel,
-  lossesData, shippingTrackerData, xFeedAccounts, xSearchQueries
+  lossesData, shippingTrackerData, xFeedAccounts, xSearchQueries,
+  marketTicker
 } from './data.js';
 
 // === Clock Management ===
@@ -30,6 +31,24 @@ function updateClocks() {
 function initTicker() {
   const tickerEl = document.getElementById('ticker-content');
   if (tickerEl) tickerEl.textContent = tickerMessages.join('');
+}
+
+// === Market Ticker ===
+function renderMarketTicker() {
+  const container = document.getElementById('market-ticker-content');
+  if (!container) return;
+
+  const itemsHTML = marketTicker.map(t => {
+    const arrow = t.direction === 'up' ? '▲' : '▼';
+    return `<div class="ticker-item">
+      <span class="ticker-symbol">${t.symbol}</span>
+      <span class="ticker-value">${t.value}</span>
+      <span class="ticker-change ${t.direction}">${arrow} ${t.changePct}</span>
+    </div>`;
+  }).join('');
+
+  // Duplicate for seamless scrolling
+  container.innerHTML = itemsHTML + itemsHTML;
 }
 
 // === Widget Toggle System ===
@@ -233,12 +252,16 @@ function initMap() {
           .setContent(`<iframe src="${embedUrl}" style="width:800px;height:500px;border:none;border-radius:4px;" loading="lazy"></iframe>`)
           .openOn(theaterMap);
       } else if (layer === 'flights') {
-        // Show FlightRadar24 overlay centered on Iran/Gulf
+        // Show FlightRadar24 overlay centered on Iran/Gulf — using embeddable widget
         mapLayers.all.forEach(m => m.addTo(theaterMap));
-        theaterMap.setView([30, 52], 5);
-        L.popup({ maxWidth: 900, maxHeight: 600, className: 'shipping-popup' })
-          .setLatLng([30, 52])
-          .setContent(`<iframe src="https://www.flightradar24.com/simple_index.php?lat=30&lon=52&z=5&airports=1" style="width:800px;height:500px;border:none;border-radius:4px;" loading="lazy"></iframe>`)
+        theaterMap.setView([29, 54], 6);
+        L.popup({ maxWidth: 820, maxHeight: 620, className: 'shipping-popup', closeButton: true })
+          .setLatLng([29, 54])
+          .setContent(`<div style="text-align:center;">
+            <div style="font-family:var(--font-mono);font-size:10px;color:#9ca3af;margin-bottom:4px;">✈️ LIVE FLIGHT TRACKER — Iran / Persian Gulf Region</div>
+            <iframe src="https://www.flightradar24.com/29.00,54.00/6" style="width:800px;height:550px;border:1px solid rgba(255,255,255,0.1);border-radius:4px;background:#0a0a0a;" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin"></iframe>
+            <div style="font-family:var(--font-mono);font-size:8px;color:#6b7280;margin-top:4px;">Data: FlightRadar24 | <a href="https://www.flightradar24.com/29.00,54.00/6" target="_blank" style="color:#00f0ff;">Open Full Screen ↗</a></div>
+          </div>`)
           .openOn(theaterMap);
       } else if (mapLayers[layer]) {
         mapLayers[layer].forEach(m => m.addTo(theaterMap));
@@ -502,6 +525,7 @@ function init() {
   initWidgetToggles();
 
   // Render always-visible widgets
+  renderMarketTicker();
   renderThreatBanner();
   renderIntelFeed();
   initIntelFilters();

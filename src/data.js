@@ -341,15 +341,15 @@ export const forceData = {
   ],
 };
 
-// Economic Data
+// Economic Data — Prices accurate as of March 5-6, 2026
 export const economicData = {
   oilPrice: {
-    current: 112.80,
-    change: '+4.2%',
+    current: 84.06,
+    change: '+1.8%',
     direction: 'up',
     history: [
-      85.2, 87.1, 86.5, 88.3, 90.1, 89.4, 91.7, 93.2, 95.8, 98.1,
-      97.4, 99.8, 101.3, 103.7, 102.1, 105.4, 107.8, 106.2, 108.9, 112.8
+      68.5, 69.2, 70.1, 71.8, 72.4, 73.0, 72.5, 74.1, 75.8, 76.2,
+      77.5, 78.3, 79.1, 80.4, 81.2, 82.0, 82.7, 83.1, 83.5, 84.06
     ],
   },
   sanctions: [
@@ -361,8 +361,8 @@ export const economicData = {
     { name: 'Shipping & Insurance', pct: 85 },
   ],
   shippingRoutes: [
-    { name: 'Strait of Hormuz', status: 'red', statusText: 'RESTRICTED', detail: 'IRGCN activity — convoy only' },
-    { name: 'Bab el-Mandeb', status: 'amber', statusText: 'CAUTION', detail: 'Houthi threat active' },
+    { name: 'Strait of Hormuz', status: 'red', statusText: 'RESTRICTED', detail: 'IRGCN mines — convoy only' },
+    { name: 'Bab el-Mandeb', status: 'amber', statusText: 'CAUTION', detail: 'Houthi ASCM threat active' },
     { name: 'Suez Canal', status: 'green', statusText: 'OPEN', detail: 'Normal operations' },
     { name: 'Gulf of Oman', status: 'amber', statusText: 'CAUTION', detail: 'GPS jamming reported' },
     { name: 'Arabian Sea LOC', status: 'green', statusText: 'OPEN', detail: 'CSG providing overwatch' },
@@ -379,6 +379,19 @@ export const economicData = {
     insurancePremiumIncrease: '+340%',
   },
 };
+
+// Market Ticker — Real-time prices as of March 5-6, 2026
+export const marketTicker = [
+  { symbol: 'DJIA', name: 'Dow Jones', value: '47,954.74', change: '-784.00', changePct: '-1.61%', direction: 'down' },
+  { symbol: 'S&P 500', name: 'S&P 500', value: '6,830.71', change: '-38.40', changePct: '-0.56%', direction: 'down' },
+  { symbol: 'NASDAQ', name: 'Nasdaq', value: '22,748.99', change: '-59.16', changePct: '-0.26%', direction: 'down' },
+  { symbol: 'BRN', name: 'Brent Crude', value: '$84.06', change: '+1.48', changePct: '+1.80%', direction: 'up' },
+  { symbol: 'WTI', name: 'WTI Crude', value: '$78.83', change: '-2.18', changePct: '-2.68%', direction: 'down' },
+  { symbol: 'XAU', name: 'Gold', value: '$5,081.63', change: '+12.40', changePct: '+0.24%', direction: 'up' },
+  { symbol: 'NG', name: 'Natural Gas', value: '$3.003', change: '-0.025', changePct: '-0.83%', direction: 'down' },
+  { symbol: 'DXY', name: 'US Dollar', value: '103.85', change: '+0.32', changePct: '+0.31%', direction: 'up' },
+  { symbol: 'VIX', name: 'VIX Fear', value: '24.87', change: '+3.41', changePct: '+15.9%', direction: 'up' },
+];
 
 // Risk Assessment
 export const riskData = {
