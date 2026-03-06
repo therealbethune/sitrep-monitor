@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="US-Iran Situation Monitor — Real-time geopolitical conflict monitoring dashboard with threat assessment, force disposition, and intelligence feeds." />
+  <title>SITREP Monitor — US-Iran Theater Command</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+
+<body>
+  <!-- Top Status Bar -->
+  <header id="top-bar">
+    <div class="top-bar-left">
+      <div class="app-logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="16" cy="16" r="8" stroke="currentColor" stroke-width="1" opacity="0.6" />
+            <circle cx="16" cy="16" r="2" fill="currentColor" />
+            <line x1="16" y1="2" x2="16" y2="8" stroke="currentColor" stroke-width="1" />
+            <line x1="16" y1="24" x2="16" y2="30" stroke="currentColor" stroke-width="1" />
+            <line x1="2" y1="16" x2="8" y2="16" stroke="currentColor" stroke-width="1" />
+            <line x1="24" y1="16" x2="30" y2="16" stroke="currentColor" stroke-width="1" />
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-title">SITREP</span>
+          <span class="logo-subtitle">OPERATION EPIC FURY</span>
+        </div>
+      </div>
+      <div class="classification-banner">UNCLASSIFIED // FOR DEMONSTRATION ONLY</div>
+    </div>
+    <div class="top-bar-center">
+      <div id="status-ticker" class="status-ticker">
+        <div class="ticker-content" id="ticker-content"></div>
+      </div>
+    </div>
+    <div class="top-bar-right">
+      <div class="header-meta">
+        <div class="meta-item">
+          <span class="meta-label">ZULU</span>
+          <span class="meta-value" id="zulu-time">--:--:--Z</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">LOCAL</span>
+          <span class="meta-value" id="local-time">--:--:--</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">THEATER</span>
+          <span class="meta-value" id="theater-time">--:--:--</span>
+        </div>
+      </div>
+      <div class="connection-status" id="connection-status">
+        <span class="status-dot live"></span>
+        <span>SECURE LINK</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Widget Toolbar -->
+  <div id="widget-toolbar">
+    <div class="toolbar-left">
+      <span class="toolbar-label">WIDGETS</span>
+      <button class="widget-toggle active" data-widget="threat" title="Threat Status">⚡ THREAT</button>
+      <button class="widget-toggle active" data-widget="map" title="Theater Map">🗺️ MAP</button>
+      <button class="widget-toggle active" data-widget="intel" title="Intel Feed">📋 INTEL</button>
+      <button class="widget-toggle active" data-widget="losses" title="Losses">💀 LOSSES</button>
+      <button class="widget-toggle active" data-widget="targets" title="Strike Targets">🎯 TARGETS</button>
+      <button class="widget-toggle" data-widget="forces" title="Forces">⚔️ FORCES</button>
+      <button class="widget-toggle" data-widget="economic" title="Economic">💰 ECONOMIC</button>
+      <button class="widget-toggle" data-widget="risk" title="Risk">⚠️ RISK</button>
+      <button class="widget-toggle" data-widget="shipping" title="Shipping">🚢 SHIPPING</button>
+      <button class="widget-toggle" data-widget="xfeed" title="X Feed">𝕏 X FEED</button>
+      <button class="widget-toggle" data-widget="timeline" title="Timeline">📅 TIMELINE</button>
+    </div>
+    <div class="toolbar-right">
+      <div class="threat-indicator" id="sidebar-threat">
+        <span class="threat-label">THREATCON</span>
+        <span class="threat-level delta" id="sidebar-threat-level">DELTA</span>
+      </div>
+      <span class="toolbar-day-count" id="day-count">DAY 6</span>
+    </div>
+  </div>
+
+  <!-- Widget Dashboard Grid -->
+  <main id="widget-dashboard">
+    <!-- Threat Banner (full width) -->
+    <div class="widget" id="widget-threat" data-widget="threat" style="grid-column: 1 / -1;">
+      <div id="threat-banner"></div>
+    </div>
+
+    <!-- Theater Map (large) -->
+    <div class="widget widget-large" id="widget-map" data-widget="map">
+      <div class="widget-header">
+        <span class="widget-title">🗺️ Theater of Operations</span>
+        <div class="widget-controls">
+          <button class="control-btn active" data-layer="all">All</button>
+          <button class="control-btn" data-layer="bases">Bases</button>
+          <button class="control-btn" data-layer="naval">Naval</button>
+          <button class="control-btn" data-layer="missiles">Missiles</button>
+          <button class="control-btn" data-layer="targets">Targets</button>
+          <button class="control-btn" data-layer="cities">Cities</button>
+          <button class="control-btn" data-layer="shipping">🚢 Shipping</button>
+          <button class="control-btn" data-layer="flights">✈️ Flights</button>
+          <button class="widget-close" data-widget="map">✕</button>
+        </div>
+      </div>
+      <div id="theater-map" class="map-container"></div>
+      <div class="map-legend" id="map-legend"></div>
+    </div>
+
+    <!-- Intel Feed -->
+    <div class="widget widget-medium" id="widget-intel" data-widget="intel">
+      <div class="widget-header">
+        <span class="widget-title">📋 Intel Feed</span>
+        <div class="widget-controls">
+          <button class="control-btn filter-btn active" data-filter="all">All</button>
+          <button class="control-btn filter-btn" data-filter="FLASH">Flash</button>
+          <button class="control-btn filter-btn" data-filter="IMMEDIATE">Imm</button>
+          <button class="widget-close" data-widget="intel">✕</button>
+        </div>
+      </div>
+      <div id="intel-feed" class="intel-feed"></div>
+    </div>
+
+    <!-- Losses Summary -->
+    <div class="widget widget-medium" id="widget-losses" data-widget="losses">
+      <div class="widget-header">
+        <span class="widget-title">💀 Losses & Casualties</span>
+        <button class="widget-close" data-widget="losses">✕</button>
+      </div>
+      <div id="losses-container" class="losses-container"></div>
+    </div>
+
+    <!-- Target Strike Data -->
+    <div class="widget widget-medium" id="widget-targets" data-widget="targets">
+      <div class="widget-header">
+        <span class="widget-title">🎯 Strike Targets — 2,000+ Hit</span>
+        <button class="widget-close" data-widget="targets">✕</button>
+      </div>
+      <div id="targets-container" class="targets-container"></div>
+    </div>
+
+    <!-- Forces (hidden by default) -->
+    <div class="widget widget-medium" id="widget-forces" data-widget="forces" style="display:none;">
+      <div class="widget-header">
+        <span class="widget-title">⚔️ Force Disposition</span>
+        <button class="widget-close" data-widget="forces">✕</button>
+      </div>
+      <div id="forces-container" class="forces-container"></div>
+    </div>
+
+    <!-- Economic (hidden by default) -->
+    <div class="widget widget-medium" id="widget-economic" data-widget="economic" style="display:none;">
+      <div class="widget-header">
+        <span class="widget-title">💰 Economic Impact</span>
+        <button class="widget-close" data-widget="economic">✕</button>
+      </div>
+      <div id="economic-container" class="economic-container"></div>
+    </div>
+
+    <!-- Risk (hidden by default) -->
+    <div class="widget widget-medium" id="widget-risk" data-widget="risk" style="display:none;">
+      <div class="widget-header">
+        <span class="widget-title">⚠️ Risk Matrix</span>
+        <button class="widget-close" data-widget="risk">✕</button>
+      </div>
+      <div id="risk-container" class="risk-container"></div>
+    </div>
+
+    <!-- Shipping (hidden by default) -->
+    <div class="widget widget-medium" id="widget-shipping" data-widget="shipping" style="display:none;">
+      <div class="widget-header">
+        <span class="widget-title">🚢 Strait of Hormuz Shipping</span>
+        <button class="widget-close" data-widget="shipping">✕</button>
+      </div>
+      <div id="shipping-container" class="shipping-tracker-container"></div>
+    </div>
+
+    <!-- X Feed (hidden by default) -->
+    <div class="widget widget-medium" id="widget-xfeed" data-widget="xfeed" style="display:none;">
+      <div class="widget-header">
+        <span class="widget-title">𝕏 Social Media Feed</span>
+        <div class="widget-controls">
+          <a href="https://x.com/login" target="_blank" rel="noopener noreferrer" class="control-btn x-signin-btn">
+            Sign in to X
+          </a>
+          <button class="widget-close" data-widget="xfeed">✕</button>
+        </div>
+      </div>
+      <div id="xfeed-container" class="xfeed-container"></div>
+    </div>
+
+    <!-- Timeline (hidden by default) -->
+    <div class="widget widget-full" id="widget-timeline" data-widget="timeline" style="display:none;">
+      <div class="widget-header">
+        <span class="widget-title">📅 Situation Timeline</span>
+        <div class="widget-controls">
+          <button class="control-btn filter-btn active" data-filter="all">All</button>
+          <button class="control-btn filter-btn" data-filter="military">Military</button>
+          <button class="control-btn filter-btn" data-filter="diplomatic">Diplomatic</button>
+          <button class="control-btn filter-btn" data-filter="cyber">Cyber</button>
+          <button class="widget-close" data-widget="timeline">✕</button>
+        </div>
+      </div>
+      <div id="timeline-container" class="timeline-container"></div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
